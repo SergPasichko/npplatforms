@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новини Полтавщини</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --black:  #080808;
+      --dark:   #0f0f0f;
+      --border: #1e1e1e;
+      --border2:#2a2a2a;
+      --text:   #d8d8d8;
+      --muted:  #555;
+      --gold:   #FFD700;
+      --golddim:#c9a900;
+      --white:  #ffffff;
+      --fn: 'Montserrat', sans-serif;
+      --fd: 'Playfair Display', serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--fn);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      cursor: none;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; }
+
+    /* Noise grain */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999;
+      pointer-events: none;
+      opacity: .45;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+
+    /* ── CURSOR ── */
+    #cdot {
+      position: fixed; width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+      pointer-events: none; z-index: 99999;
+      transform: translate(-50%,-50%);
+      transition: width .12s, height .12s;
+    }
+    #cring {
+      position: fixed; width: 40px; height: 40px;
+      border: 1px solid rgba(255,215,0,.38); border-radius: 50%;
+      pointer-events: none; z-index: 99998;
+      transform: translate(-50%,-50%);
+      transition: width .4s cubic-bezier(.16,1,.3,1), height .4s cubic-bezier(.16,1,.3,1), border-color .3s;
+    }
+    body.chov #cdot  { width: 10px; height: 10px; }
+    body.chov #cring { width: 58px; height: 58px; border-color: var(--gold); }
+
+    /* ── SCROLL PROGRESS ── */
+    #spb {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--golddim), var(--gold));
+      z-index: 9998; box-shadow: 0 0 10px rgba(255,215,0,.5);
+    }
+
+    /* ── PRELOADER ── */
+    #pre {
+      position: fixed; inset: 0; z-index: 9997;
+      background: var(--black);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2rem;
+      transition: opacity .9s ease, transform .9s cubic-bezier(.16,1,.3,1);
+    }
+    #pre.out { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+    .pre-coat {
+      width: min(130px, 26vw); height: auto;
+      opacity: 0; filter: drop-shadow(0 0 50px rgba(255,215,0,.3));
+      animation: fadeIn .8s ease .2s forwards;
+    }
+    .pre-logo {
+      font-family: var(--fd); font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--white); letter-spacing: .02em;
+      opacity: 0; animation: fadeUp .6s ease .5s forwards;
+    }
+    .pre-logo span { color: var(--gold); }
+
+    .pre-bar-wrap {
+      width: min(280px, 65vw); height: 1px;
+      background: var(--border2); overflow: hidden;
+      opacity: 0; animation: fadeUp .6s ease .65s forwards;
+    }
+    .pre-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--golddim), var(--gold));
+      box-shadow: 0 0 8px rgba(255,215,0,.5);
+      transition: width .1s linear;
+    }
+    .pre-pct {
+      font-size: .65rem; font-weight: 700; letter-spacing: .22em;
+      color: var(--muted);
+      opacity: 0; animation: fadeUp .6s ease .75s forwards;
+    }
+
+    /* ── NAV ── */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      padding: 1.1rem 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transform: translateY(-110%);
+      transition: transform .5s cubic-bezier(.16,1,.3,1), background .3s;
+    }
+    #nav.show {
+      transform: translateY(0);
+      background: rgba(8,8,8,.9);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: var(--fd); font-size: .95rem; color: var(--white); }
+    .nav-logo b { color: var(--gold); font-style: normal; font-weight: 700; }
+
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: .55rem;
+      padding: .5rem 1.3rem; border-radius: 100px;
+      background: var(--gold); color: #000;
+      font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+      cursor: none;
+      transition: background .2s, transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+    }
+    .nav-cta:hover { background: var(--white); transform: scale(1.06); box-shadow: 0 6px 24px rgba(255,215,0,.3); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; height: 100vh; min-height: 640px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    #hero-bg {
+      position: absolute; inset: -10%;
+      background: url('images/altanka.jpg.png') center 30% / cover no-repeat;
+      will-change: transform;
+    }
+
+    #hero-ov {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,.72) 0%, rgba(0,0,0,.42) 40%, rgba(0,0,0,.82) 100%);
+    }
+    /* Moving spotlight */
+    #hero-spot {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(255,215,0,.07) 0%, transparent 55%);
+      pointer-events: none;
+      transition: background .08s linear;
+    }
+    /* Vignette */
+    #hero-ov::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.85) 100%);
+    }
+    /* Scanlines */
+    #hero-ov::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.018) 3px,rgba(0,0,0,.018) 4px);
+    }
+
+    .hero-inner { position: relative; z-index: 2; max-width: 820px; width: 100%; }
+
+    /* Eyebrow */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: .7rem;
+      font-size: .62rem; font-weight: 700; letter-spacing: .24em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.8rem;
+      opacity: 0; animation: fadeDown .7s ease .5s forwards;
+    }
+    .eb-line { width: 28px; height: 1px; background: var(--gold); }
+    .eb-dot  { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+
+    /* Title */
+    .hero-h1 {
+      font-family: var(--fd);
+      font-size: clamp(3rem, 9.5vw, 7.5rem);
+      font-weight: 700; color: var(--white);
+      line-height: .98; letter-spacing: -.025em;
+      margin-bottom: 1.3rem;
+    }
+    .hero-h1 em { color: var(--gold); font-style: italic; }
+
+    /* Word reveal */
+    .word {
+      display: inline-block;
+      opacity: 0; transform: translateY(44px) skewY(3deg);
+      transition: opacity .75s ease, transform .75s cubic-bezier(.16,1,.3,1);
+    }
+    .word.on { opacity: 1; transform: translateY(0) skewY(0); }
+
+    /* Subtitle */
+    .hero-sub {
+      font-size: clamp(.88rem, 1.8vw, 1rem); color: rgba(255,255,255,.48);
+      font-weight: 300; letter-spacing: .04em; min-height: 1.7em;
+      margin-bottom: 3rem;
+      opacity: 0; animation: fadeUp .7s ease 1.3s forwards;
+    }
+    .tcur {
+      display: inline-block; width: 1.5px; height: .88em;
+      background: var(--gold); vertical-align: middle; margin-left: 2px;
+      animation: blink .75s steps(1) infinite;
+    }
+
+    /* Social grid */
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: .55rem; max-width: 560px; margin: 0 auto;
+      opacity: 0; animation: fadeUp .7s ease 1.5s forwards;
+    }
+    .hg-btn {
+      display: flex; align-items: center; gap: .65rem;
+      padding: .72rem .95rem;
+      background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px; font-size: .78rem; font-weight: 600; color: var(--text);
+      cursor: none; backdrop-filter: blur(8px);
+      position: relative; overflow: hidden;
+      transition: background .25s, border-color .25s, color .25s,
+                  transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+    }
+    .hg-btn::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);
+      transform: skewX(-18deg); transition: left .5s ease;
+    }
+    .hg-btn:hover::before { left: 160%; }
+    .hg-btn:hover {
+      background: var(--gold); border-color: var(--gold); color: #000;
+      transform: translateY(-2px) scale(1.02); box-shadow: 0 8px 26px rgba(255,215,0,.28);
+    }
+    .hg-btn:hover .hg-icon { color: #000; }
+    .hg-icon { font-size: .95rem; color: var(--gold); flex-shrink: 0; transition: color .25s; }
+    .hg-name { font-weight: 700; font-size: .8rem; }
+    .hg-sub  { font-size: .65rem; opacity: .55; margin-top: 1px; }
+    .hg-main { grid-column: span 3; justify-content: center; border-color: rgba(255,215,0,.28); background: rgba(255,215,0,.055); }
+    .hg-main .hg-name { color: var(--gold); }
+    .hg-main:hover .hg-name { color: #000; }
+
+    .hg-row-last {
+      grid-column: 1 / -1;
+      display: flex; justify-content: center; gap: .55rem;
+    }
+    .hg-row-last .hg-btn { flex: 0 0 calc((100% - 1.1rem) / 3); }
+
+    /* Scroll indicator */
+    .h-scroll {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: .4rem;
+      color: rgba(255,255,255,.28); font-size: .58rem; letter-spacing: .18em; text-transform: uppercase;
+      transition: opacity .4s;
+    }
+    .h-scroll-bar {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(255,215,0,.65), transparent);
+      animation: sBar 2.2s ease-in-out infinite;
+    }
+    @keyframes sBar {
+      0%  { transform: scaleY(0); transform-origin: top; opacity: 1; }
+      55% { transform: scaleY(1); transform-origin: top; }
+      100%{ transform: scaleY(1); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* ── DUAL MARQUEE ── */
+    .mq-section { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .mq-row { display: flex; gap: 2.8rem; padding: .75rem 0; white-space: nowrap; }
+    .mq-row--a { animation: mqA 24s linear infinite; }
+    .mq-row--b { animation: mqB 18s linear infinite; background: var(--gold); }
+
+    .mq-row--a .mi { font-size: .68rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.1); }
+    .mq-row--b .mi { font-size: .65rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(0,0,0,.45); display: inline-flex; align-items: center; gap: .5rem; }
+    .mq-sep { opacity: .45; }
+
+    @keyframes mqA { 0%{transform:translateX(0)}     100%{transform:translateX(-50%)} }
+    @keyframes mqB { 0%{transform:translateX(-50%)} 100%{transform:translateX(0)} }
+
+    /* ── STATS ── */
+    #stats {
+      padding: 9rem 2rem; position: relative;
+    }
+    #stats::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(255,215,0,.04) 0%, transparent 62%);
+    }
+
+    .stats-eyebrow {
+      text-align: center; margin-bottom: 5rem;
+      display: flex; align-items: center; justify-content: center; gap: 1.2rem;
+      font-size: .62rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--muted);
+      opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s;
+    }
+    .stats-eyebrow.on { opacity: 1; transform: translateY(0); }
+    .stats-eyebrow::before, .stats-eyebrow::after { content: ''; flex: 1; max-width: 100px; height: 1px; background: var(--border2); }
+
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      max-width: 960px; margin: 0 auto;
+    }
+    .s-cell {
+      text-align: center; padding: 2rem 1.5rem;
+      border-right: 1px solid var(--border);
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .7s, transform .7s;
+    }
+    .s-cell:last-child { border-right: none; }
+    .s-cell.on { opacity: 1; transform: translateY(0); }
+
+    .s-num {
+      font-family: var(--fd);
+      font-size: clamp(3rem, 5.5vw, 4.8rem);
+      font-weight: 700; color: var(--gold); line-height: 1;
+      letter-spacing: -.02em; margin-bottom: .55rem;
+    }
+    .s-suf { font-size: .45em; vertical-align: super; }
+    .s-lbl { font-size: .62rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+    /* ── PLATFORM PANELS ── */
+    .pp {
+      position: relative; height: 100vh; min-height: 600px;
+      display: flex; overflow: hidden;
+    }
+
+    .pp-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      transform: scale(1.08);
+      filter: brightness(.5) saturate(.75);
+      transition: transform 1.4s cubic-bezier(.25,.46,.45,.94), filter 1.2s ease;
+      will-change: transform;
+    }
+    .pp.live .pp-bg { transform: scale(1); filter: brightness(.62) saturate(1); }
+
+    /* Directional gradient */
+    .pp-ov {
+      position: absolute; inset: 0;
+    }
+    .pp:nth-child(odd)  .pp-ov { background: linear-gradient(to right, rgba(0,0,0,.9) 30%, rgba(0,0,0,.15) 100%); }
+    .pp:nth-child(even) .pp-ov { background: linear-gradient(to left,  rgba(0,0,0,.92) 30%, rgba(0,0,0,.15) 100%); }
+
+    /* Watermark number */
+    .pp-wm {
+      position: absolute; z-index: 1;
+      font-family: var(--fd);
+      font-size: clamp(14rem, 24vw, 22rem);
+      font-weight: 700; line-height: 1;
+      color: rgba(255,255,255,.022); user-select: none; pointer-events: none;
+      letter-spacing: -.04em;
+    }
+    .pp:nth-child(odd)  .pp-wm { right: 1%; bottom: -6%; }
+    .pp:nth-child(even) .pp-wm { left: 1%;  bottom: -6%; }
+
+    /* Content */
+    .pp-body {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; padding: 5rem 7vw; width: 100%;
+    }
+    .pp:nth-child(even) .pp-body { justify-content: flex-end; }
+
+    .pp-inner { max-width: 500px; }
+
+    .pp-tag {
+      display: inline-flex; align-items: center; gap: .55rem;
+      font-size: .62rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.6rem;
+      opacity: 0; transform: translateX(-18px);
+      transition: opacity .6s ease .05s, transform .6s ease .05s;
+    }
+    .pp.live .pp-tag { opacity: 1; transform: translateX(0); }
+    .pp-tag-dash { width: 22px; height: 1px; background: var(--gold); }
+
+    .pp-h2 {
+      font-family: var(--fd);
+      font-size: clamp(2.2rem, 3.8vw, 4rem);
+      font-weight: 700; color: var(--white); line-height: 1.08;
+      margin-bottom: 1.3rem; letter-spacing: -.01em;
+      opacity: 0; transform: translateY(32px);
+      transition: opacity .7s ease .18s, transform .75s cubic-bezier(.16,1,.3,1) .18s;
+    }
+    .pp.live .pp-h2 { opacity: 1; transform: translateY(0); }
+
+    .pp-pills {
+      display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.4rem;
+      opacity: 0; transform: translateY(18px);
+      transition: opacity .6s ease .3s, transform .6s ease .3s;
+    }
+    .pp.live .pp-pills { opacity: 1; transform: translateY(0); }
+
+    .pill {
+      font-size: .6rem; font-weight: 600; letter-spacing: .06em;
+      color: rgba(255,215,0,.72); border: 1px solid rgba(255,215,0,.2);
+      padding: .22rem .65rem; border-radius: 100px;
+      background: rgba(255,215,0,.04);
+      transition: background .2s, color .2s, transform .2s; cursor: default;
+    }
+    .pill:hover { background: rgba(255,215,0,.12); color: var(--gold); transform: scale(1.06); }
+
+    .pp-p {
+      font-size: .9rem; color: rgba(255,255,255,.5);
+      line-height: 1.82; margin-bottom: 2.2rem; font-weight: 300;
+      opacity: 0; transform: translateY(18px);
+      transition: opacity .6s ease .42s, transform .6s ease .42s;
+    }
+    .pp.live .pp-p { opacity: 1; transform: translateY(0); }
+
+    /* CTA - pill shaped */
+    .pp-cta {
+      display: inline-flex; align-items: center; gap: .8rem;
+      padding: 1rem 2.4rem; border-radius: 100px;
+      background: var(--gold); color: #000;
+      font-family: var(--fn); font-size: .8rem; font-weight: 800;
+      letter-spacing: .08em; text-transform: uppercase;
+      border: none; cursor: none; position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(14px);
+      transition: opacity .6s ease .55s, transform .6s ease .55s,
+                  background .25s, box-shadow .3s;
+    }
+    .pp-cta::after {
+      content: ''; position: absolute; inset: 0; border-radius: 100px;
+      background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%);
+      transform: translateX(-100%); transition: transform .45s ease;
+    }
+    .pp-cta:hover::after { transform: translateX(100%); }
+    .pp.live .pp-cta { opacity: 1; transform: translateY(0); }
+    .pp-cta:hover { background: var(--white); box-shadow: 0 18px 55px rgba(255,215,0,.45); }
+
+    /* ── FLOATING DOCK ── */
+    #fdock {
+      position: fixed; right: 1.4rem; top: 50%; transform: translateY(-50%);
+      z-index: 800; display: flex; flex-direction: column; gap: .4rem;
+      opacity: 0; pointer-events: none; transition: opacity .5s;
+    }
+    #fdock.on { opacity: 1; pointer-events: all; }
+
+    .fd-a {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(8,8,8,.92);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: .82rem;
+      backdrop-filter: blur(12px);
+      transition: border-color .25s, color .25s, transform .3s cubic-bezier(.34,1.56,.64,1);
+      cursor: none;
+    }
+    .fd-a:hover { border-color: var(--gold); color: var(--gold); transform: scale(1.32) translateX(-4px); }
+
+    @media (max-width: 800px) { #fdock { display: none; } }
+
+    /* ── BACK TO TOP ── */
+    #btt {
+      position: fixed; bottom: 2rem; right: 5rem;
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--gold); color: #000;
+      border: none; display: flex; align-items: center; justify-content: center;
+      font-size: .88rem; cursor: none; z-index: 800;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity .4s, transform .4s, box-shadow .25s;
+      box-shadow: 0 4px 18px rgba(255,215,0,.25);
+    }
+    #btt.on { opacity: 1; transform: translateY(0); }
+    #btt:hover { box-shadow: 0 10px 36px rgba(255,215,0,.55); transform: translateY(-3px) !important; }
+    @media (max-width: 800px) { #btt { right: 1.4rem; } }
+
+    /* ── FOOTER ── */
+    #foot {
+      position: relative; background: var(--dark);
+      border-top: 1px solid var(--border);
+      padding: 6rem 2rem 3rem; overflow: hidden;
+    }
+    /* Dot grid */
+    #foot::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,215,0,.055) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    /* Big background text */
+    .foot-bg {
+      position: absolute; bottom: -.5rem; left: 50%; transform: translateX(-50%);
+      font-family: var(--fd); font-size: clamp(5rem, 14vw, 11rem); font-weight: 700;
+      color: rgba(255,215,0,.028); white-space: nowrap; pointer-events: none; line-height: 1;
+      letter-spacing: -.03em;
+    }
+
+    .foot-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 3.5rem; position: relative; flex-wrap: wrap; gap: 2rem;
+    }
+    .foot-brand {
+      font-family: var(--fd); font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 700; color: var(--white); line-height: 1.15;
+    }
+    .foot-brand em { color: var(--gold); font-style: italic; display: block; }
+    .foot-sub { font-size: .72rem; color: var(--muted); font-weight: 300; margin-top: .6rem; }
+
+    .foot-links { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+    .foot-s {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--border2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: .9rem;
+      transition: border-color .25s, color .25s, background .25s,
+                  transform .28s cubic-bezier(.34,1.56,.64,1);
+      cursor: none;
+    }
+    .foot-s:hover { border-color: var(--gold); color: var(--gold); background: rgba(255,215,0,.07); transform: translateY(-4px); }
+
+    .foot-hr { height: 1px; background: var(--border); margin-bottom: 2rem; position: relative; }
+    .foot-bot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; position: relative;
+    }
+    .foot-copy { font-size: .65rem; color: rgba(255,255,255,.14); }
+    .foot-site { font-size: .65rem; color: var(--gold); opacity: .45; letter-spacing: .06em; }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+    @keyframes fadeUp  { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeDown{ from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes pulse   { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(.82)} }
+    @keyframes blink   { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* Stagger hero grid */
+    .hg-btn { animation: fadeUp .45s ease both; }
+    .hg-btn:nth-child(1){animation-delay:1.55s}
+    .hg-btn:nth-child(2){animation-delay:1.65s}
+    .hg-btn:nth-child(3){animation-delay:1.75s}
+    .hg-btn:nth-child(4){animation-delay:1.85s}
+    .hg-row-last .hg-btn:nth-child(1){animation-delay:1.95s}
+    .hg-row-last .hg-btn:nth-child(2){animation-delay:2.05s}
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .stats-row { grid-template-columns: repeat(2,1fr); }
+      .s-cell { border-bottom: 1px solid var(--border); }
+      .s-cell:nth-child(even) { border-right: none; }
+
+      .pp { height: auto; min-height: 100vh; align-items: flex-end; }
+      .pp-bg { position: absolute; inset: 0; height: 100%; }
+      .pp:nth-child(odd) .pp-ov,
+      .pp:nth-child(even) .pp-ov { background: linear-gradient(to top, rgba(0,0,0,.95) 38%, rgba(0,0,0,.3) 100%); }
+      .pp-body { padding: 0 0 3rem; justify-content: center !important; align-items: flex-end; }
+      .pp-inner { max-width: 100%; padding: 0 1.5rem; }
+      .pp-wm { display: none; }
+
+      .hero-grid { grid-template-columns: 1fr 1fr; }
+      .hg-main { grid-column: span 2; }
+      .hg-row-last .hg-btn { flex: 0 0 calc((100% - .55rem) / 2); }
+    }
+    @media (max-width: 520px) {
+      .hero-h1 { font-size: 2.8rem; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hg-main { grid-column: span 1; }
+      .hg-row-last { flex-direction: column; }
+      .hg-row-last .hg-btn { flex: 0 0 auto; width: 100%; }
+    }
+
+    /* ── TROLLEYBUS MINI-GAME ── */
+    #tbus-btn {
+      position: fixed; left: 0; top: 50%;
+      transform: translateY(-50%);
+      background: var(--gold); color: #000; border: none;
+      border-radius: 0 8px 8px 0;
+      padding: 1.2rem .6rem;
+      font-size: .65rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+      writing-mode: vertical-rl; text-orientation: mixed;
+      cursor: pointer; z-index: 9001;
+      transition: background .2s, transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+      font-family: var(--fn); white-space: nowrap;
+      box-shadow: 4px 0 18px rgba(255,215,0,.22);
+    }
+    #tbus-btn:hover { background: var(--white); transform: translateY(-50%) translateX(3px); }
+
+    #tbus-overlay {
+      display: none; position: fixed; inset: 0; z-index: 99990;
+      background: rgba(0,0,0,.88);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      align-items: center; justify-content: center; padding: 1rem;
+    }
+    #tbus-overlay.active { display: flex; }
+
+    #tbus-box {
+      background: #070710; border: 1px solid var(--border2);
+      border-radius: 14px; overflow: hidden; max-width: 100%;
+      box-shadow: 0 32px 90px rgba(0,0,0,.9), 0 0 0 1px rgba(255,215,0,.07);
+    }
+    #tbus-hud {
+      display: flex; align-items: center; gap: .9rem;
+      padding: .55rem 1rem; background: #0b0b15; border-bottom: 1px solid var(--border);
+      font-family: monospace;
+    }
+    #tbus-score { color: var(--gold); font-weight: 700; font-size: .88rem; min-width: 130px; }
+    #tbus-gtitle { color: var(--white); font-weight: 700; font-size: .88rem; flex: 1; text-align: center; }
+    #tbus-lives { font-size: .95rem; min-width: 70px; text-align: right; }
+    #tbus-close {
+      background: rgba(255,255,255,.06); border: 1px solid var(--border2);
+      color: var(--text); width: 30px; height: 30px; border-radius: 7px;
+      cursor: pointer; font-size: 1rem; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    #tbus-close:hover { background: #e53935; color: #fff; border-color: #e53935; }
+    #tbus-canvas {
+      display: block;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      max-width: 100%;
+    }
+    #tbus-info {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .42rem 1rem; background: #0b0b15; border-top: 1px solid var(--border);
+      font-family: monospace; font-size: .8rem;
+    }
+    #tbus-pass { color: #4CAF50; font-weight: 700; }
+    #tbus-stop { color: #999; font-weight: 600; transition: color .3s; }
+    #tbus-dpad {
+      display: none; flex-direction: column; align-items: center;
+      gap: .3rem; padding: .6rem; background: #0b0b15; border-top: 1px solid var(--border);
+    }
+    #tbus-dpad > div { display: flex; gap: .3rem; }
+    #tbus-dpad button {
+      width: 54px; height: 54px;
+      background: rgba(255,215,0,.1); border: 1px solid rgba(255,215,0,.22);
+      border-radius: 10px; color: var(--gold); font-size: 1.4rem;
+      cursor: pointer; transition: background .12s;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    #tbus-dpad button:active { background: rgba(255,215,0,.32); }
+    @media (max-width: 660px) {
+      #tbus-overlay { padding: 0; align-items: flex-start; }
+      #tbus-box { border-radius: 0 0 14px 14px; width: 100vw; }
+      #tbus-dpad { display: flex; }
+    }
+    @media (pointer: coarse) { #tbus-dpad { display: flex; } }
+
+  </style>
+</head>
+
+<body>
+  <div id="cdot"></div>
+  <div id="cring"></div>
+  <div id="spb"></div>
+
+  <!-- PRELOADER -->
+  <div id="pre">
+    <img class="pre-coat" src="images/gerb.jpg.png" alt="" />
+    <div class="pre-logo">Новини <span>Полтавщини</span></div>
+    <div class="pre-bar-wrap"><div class="pre-bar" id="pbar"></div></div>
+    <div class="pre-pct" id="ppct">0%</div>
+  </div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="nav-logo">Новини <b>Полтавщини</b></div>
+    <a class="nav-cta" href="https://np.pl.ua/" target="_blank" rel="noopener">
+      <i class="fas fa-globe"></i> Читати
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div id="hero-bg"></div>
+    <div id="hero-ov"></div>
+    <div id="hero-spot"></div>
+
+    <div class="hero-inner">
+      <div class="eyebrow">
+        <div class="eb-line"></div>
+        <span class="eb-dot"></span>
+        читай найновіше
+        <div class="eb-line"></div>
+      </div>
+
+      <h1 class="hero-h1">
+        <span class="word" data-d="620">Головні</span>&nbsp;<span class="word" data-d="760">новини</span><br/>
+        <em><span class="word" data-d="920">Полтавщини</span></em>
+      </h1>
+
+      <p class="hero-sub"><span id="tw"></span><span class="tcur"></span></p>
+
+      <nav class="hero-grid" aria-label="Соцмережі">
+        <a class="hg-btn hg-main" href="https://np.pl.ua/" target="_blank" rel="noopener">
+          <span class="hg-icon"><i class="fas fa-globe"></i></span>
+          <div><div class="hg-name">Вебсайт np.pl.ua</div><div class="hg-sub">Читати на сайті</div></div>
+        </a>
+        <a class="hg-btn" href="https://t.me/np_pl_ua" target="_blank" rel="noopener">
+          <span class="hg-icon"><i class="fab fa-telegram"></i></span>
+          <div><div class="hg-name">Telegram</div></div>
+        </a>
+        <a class="hg-btn" href="https://www.instagram.com/np.pl.ua?igsh=ajM1dTBmdXMwc2tq&utm_source=qr" target="_blank" rel="noopener">
+          <span class="hg-icon"><i class="fab fa-instagram"></i></span>
+          <div><div class="hg-name">Instagram</div></div>
+        </a>
+        <a class="hg-btn" href="https://www.tiktok.com/@npnovyny" target="_blank" rel="noopener">
+          <span class="hg-icon"><i class="fab fa-tiktok"></i></span>
+          <div><div class="hg-name">TikTok</div></div>
+        </a>
+        <div class="hg-row-last">
+          <a class="hg-btn" href="https://www.youtube.com/@npplua" target="_blank" rel="noopener">
+            <span class="hg-icon"><i class="fab fa-youtube"></i></span>
+            <div><div class="hg-name">YouTube</div></div>
+          </a>
+          <a class="hg-btn" href="https://www.facebook.com/share/1C54g2pKWy/?mibextid=wwXIfr" target="_blank" rel="noopener">
+            <span class="hg-icon"><i class="fab fa-facebook-f"></i></span>
+            <div><div class="hg-name">Facebook</div></div>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="h-scroll" id="hscroll">
+      <span>Гортати</span>
+      <div class="h-scroll-bar"></div>
+    </div>
+  </section>
+
+  <!-- DUAL MARQUEE -->
+  <div class="mq-section">
+    <div class="mq-row mq-row--a">
+      <span class="mi">TELEGRAM</span><span class="mq-sep">·</span>
+      <span class="mi">INSTAGRAM</span><span class="mq-sep">·</span>
+      <span class="mi">TIKTOK</span><span class="mq-sep">·</span>
+      <span class="mi">YOUTUBE</span><span class="mq-sep">·</span>
+      <span class="mi">FACEBOOK</span><span class="mq-sep">·</span>
+      <span class="mi">NP.PL.UA</span><span class="mq-sep">·</span>
+      <span class="mi">TELEGRAM</span><span class="mq-sep">·</span>
+      <span class="mi">INSTAGRAM</span><span class="mq-sep">·</span>
+      <span class="mi">TIKTOK</span><span class="mq-sep">·</span>
+      <span class="mi">YOUTUBE</span><span class="mq-sep">·</span>
+      <span class="mi">FACEBOOK</span><span class="mq-sep">·</span>
+      <span class="mi">NP.PL.UA</span><span class="mq-sep">·</span>
+    </div>
+    <div class="mq-row mq-row--b">
+      <span class="mi"><i class="fas fa-globe"></i> np.pl.ua</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-telegram"></i> Telegram</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-instagram"></i> Instagram</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-tiktok"></i> TikTok</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-youtube"></i> YouTube</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-facebook-f"></i> Facebook</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fas fa-globe"></i> np.pl.ua</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-telegram"></i> Telegram</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-instagram"></i> Instagram</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-tiktok"></i> TikTok</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-youtube"></i> YouTube</span><span class="mq-sep">✦</span>
+      <span class="mi"><i class="fab fa-facebook-f"></i> Facebook</span><span class="mq-sep">✦</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="stats-eyebrow" id="seyebrow">Наші показники</div>
+    <div class="stats-row">
+      <div class="s-cell" data-t="20000"><div class="s-num"><span class="cnt">0</span><span class="s-suf">+</span></div><div class="s-lbl">Підписників</div></div>
+      <div class="s-cell" data-t="100000"><div class="s-num"><span class="cnt">0</span><span class="s-suf">+</span></div><div class="s-lbl">Читачів щомісяця</div></div>
+      <div class="s-cell" data-t="6"><div class="s-num"><span class="cnt">0</span></div><div class="s-lbl">Платформ</div></div>
+      <div class="s-cell" data-t="24"><div class="s-num"><span class="cnt">0</span><span class="s-suf">/7</span></div><div class="s-lbl">Онлайн</div></div>
+    </div>
+  </section>
+
+  <!-- PLATFORM PANELS -->
+  <main>
+    <!-- 01 TELEGRAM -->
+    <section class="pp" id="block-telegram">
+      <div class="pp-bg" style="background-image:url('images/orel.jpg.png')"></div>
+      <div class="pp-ov"></div>
+      <div class="pp-wm">01</div>
+      <div class="pp-body">
+        <div class="pp-inner">
+          <div class="pp-tag"><div class="pp-tag-dash"></div>Telegram</div>
+          <h2 class="pp-h2">Блискавичні новини та інсайди</h2>
+          <div class="pp-pills">
+            <span class="pill">Оперативно</span>
+            <span class="pill">Ексклюзиви</span>
+            <span class="pill">Безплатно</span>
+          </div>
+          <p class="pp-p">Дізнавайтесь першими про те, що відбувається в місті. Оперативні повідомлення, ексклюзивні матеріали та важлива інформація — все одразу у вашому смартфоні.</p>
+          <a class="pp-cta" href="https://t.me/np_pl_ua" target="_blank" rel="noopener"><i class="fab fa-telegram"></i>Перейти в Telegram</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 INSTAGRAM -->
+    <section class="pp" id="block-instagram">
+      <div class="pp-bg" style="background-image:url('images/altanka.jpg.png')"></div>
+      <div class="pp-ov"></div>
+      <div class="pp-wm">02</div>
+      <div class="pp-body">
+        <div class="pp-inner">
+          <div class="pp-tag"><div class="pp-tag-dash"></div>Instagram</div>
+          <h2 class="pp-h2">Життя Полтави у яскравих фото</h2>
+          <div class="pp-pills">
+            <span class="pill">Фото</span>
+            <span class="pill">Сторіз</span>
+            <span class="pill">Репортажі</span>
+          </div>
+          <p class="pp-p">Естетика міста та репортажі з місця подій у сторіз та стрічці. Красиве, живе та справжнє — таке, яким воно є.</p>
+          <a class="pp-cta" href="https://www.instagram.com/np.pl.ua?igsh=ajM1dTBmdXMwc2tq&utm_source=qr" target="_blank" rel="noopener"><i class="fab fa-instagram"></i>Перейти в Instagram</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 TIKTOK -->
+    <section class="pp" id="block-tiktok">
+      <div class="pp-bg" style="background-image:url('images/galushki.jpg.png')"></div>
+      <div class="pp-ov"></div>
+      <div class="pp-wm">03</div>
+      <div class="pp-body">
+        <div class="pp-inner">
+          <div class="pp-tag"><div class="pp-tag-dash"></div>TikTok</div>
+          <h2 class="pp-h2">Полтава, яка посміхається</h2>
+          <div class="pp-pills">
+            <span class="pill">Відео</span>
+            <span class="pill">Тренди</span>
+            <span class="pill">Вулиці</span>
+          </div>
+          <p class="pp-p">Новини, які можна дивитися — швидко, динамічно, з душею.</p>
+          <a class="pp-cta" href="https://www.tiktok.com/@npnovyny" target="_blank" rel="noopener"><i class="fab fa-tiktok"></i>Перейти в TikTok</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 YOUTUBE -->
+    <section class="pp" id="block-youtube">
+      <div class="pp-bg" style="background-image:url('images/museum.jpg.png')"></div>
+      <div class="pp-ov"></div>
+      <div class="pp-wm">04</div>
+      <div class="pp-body">
+        <div class="pp-inner">
+          <div class="pp-tag"><div class="pp-tag-dash"></div>YouTube</div>
+          <h2 class="pp-h2">Дивіться глибше</h2>
+          <div class="pp-pills">
+            <span class="pill">Інтерв'ю</span>
+            <span class="pill">Розслідування</span>
+            <span class="pill">HD</span>
+          </div>
+          <p class="pp-p">Великі інтерв'ю, розслідування та детальні відеорепортажі. Журналістика, що не боїться задавати складні питання.</p>
+          <a class="pp-cta" href="https://www.youtube.com/@npplua" target="_blank" rel="noopener"><i class="fab fa-youtube"></i>Перейти в YouTube</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 WEBSITE -->
+    <section class="pp" id="block-website">
+      <div class="pp-bg" style="background-image:url('images/gerb.jpg.png')"></div>
+      <div class="pp-ov"></div>
+      <div class="pp-wm">05</div>
+      <div class="pp-body">
+        <div class="pp-inner">
+          <div class="pp-tag"><div class="pp-tag-dash"></div>Вебсайт</div>
+          <h2 class="pp-h2">Повні матеріали на сайті</h2>
+          <div class="pp-pills">
+            <span class="pill">Статті</span>
+            <span class="pill">Аналітика</span>
+            <span class="pill">Архів</span>
+          </div>
+          <p class="pp-p">Розгорнуті статті, репортажі, аналітика та архів новин — усе зібрано на головному сайті видання. Читайте без обмежень.</p>
+          <a class="pp-cta" href="https://np.pl.ua/" target="_blank" rel="noopener"><i class="fas fa-globe"></i>Перейти на сайт</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 FACEBOOK -->
+    <section class="pp" id="block-facebook">
+      <div class="pp-bg" style="background-image:url('images/sbu.jpg.png')"></div>
+      <div class="pp-ov"></div>
+      <div class="pp-wm">06</div>
+      <div class="pp-body">
+        <div class="pp-inner">
+          <div class="pp-tag"><div class="pp-tag-dash"></div>Facebook</div>
+          <h2 class="pp-h2">Голос громади</h2>
+          <div class="pp-pills">
+            <span class="pill">Дискусії</span>
+            <span class="pill">Експерти</span>
+            <span class="pill">Спільнота</span>
+          </div>
+          <p class="pp-p">Головні дискусії, думки експертів та обговорення найважливіших новин. Місце, де полтавці говорять про те, що важливо.</p>
+          <a class="pp-cta" href="https://www.facebook.com/share/1C54g2pKWy/?mibextid=wwXIfr" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i>Перейти в Facebook</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="foot">
+    <div class="foot-bg">Полтавщина</div>
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">Новини<em>Полтавщини</em></div>
+        <div class="foot-sub">Головні новини міста та області в одному місці</div>
+      </div>
+      <nav class="foot-links">
+        <a class="foot-s" href="https://np.pl.ua/" target="_blank" rel="noopener" aria-label="Вебсайт"><i class="fas fa-globe"></i></a>
+        <a class="foot-s" href="https://t.me/np_pl_ua" target="_blank" rel="noopener" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
+        <a class="foot-s" href="https://www.instagram.com/np.pl.ua?igsh=ajM1dTBmdXMwc2tq&utm_source=qr" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a class="foot-s" href="https://www.tiktok.com/@npnovyny" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        <a class="foot-s" href="https://www.youtube.com/@npplua" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a class="foot-s" href="https://www.facebook.com/share/1C54g2pKWy/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+      </nav>
+    </div>
+    <div class="foot-hr"></div>
+    <div class="foot-bot">
+      <div class="foot-copy">© 2025 Новини Полтавщини. Усі права захищено.</div>
+      <div class="foot-site">np.pl.ua</div>
+    </div>
+  </footer>
+
+  <!-- Floating dock -->
+  <div id="fdock">
+    <a class="fd-a" href="https://np.pl.ua/" target="_blank" rel="noopener" title="Вебсайт"><i class="fas fa-globe"></i></a>
+    <a class="fd-a" href="https://t.me/np_pl_ua" target="_blank" rel="noopener" title="Telegram"><i class="fab fa-telegram"></i></a>
+    <a class="fd-a" href="https://www.instagram.com/np.pl.ua?igsh=ajM1dTBmdXMwc2tq&utm_source=qr" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+    <a class="fd-a" href="https://www.tiktok.com/@npnovyny" target="_blank" rel="noopener" title="TikTok"><i class="fab fa-tiktok"></i></a>
+    <a class="fd-a" href="https://www.youtube.com/@npplua" target="_blank" rel="noopener" title="YouTube"><i class="fab fa-youtube"></i></a>
+    <a class="fd-a" href="https://www.facebook.com/share/1C54g2pKWy/?mibextid=wwXIfr" target="_blank" rel="noopener" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+  </div>
+
+  <button id="btt" aria-label="Нагору"><i class="fas fa-chevron-up"></i></button>
+
+  <!-- ── TROLLEYBUS MINI-GAME BUTTON ── -->
+  <button id="tbus-btn" aria-label="Відкрити міні-гру Тролейбус vs Таксі">🚎&nbsp;ГРА</button>
+
+  <!-- ── TROLLEYBUS MINI-GAME OVERLAY ── -->
+  <div id="tbus-overlay" role="dialog" aria-modal="true" aria-label="Міні-гра: Тролейбус vs Таксі">
+    <div id="tbus-box">
+      <div id="tbus-hud">
+        <span id="tbus-score">Рахунок: 0</span>
+        <span id="tbus-gtitle">🚎 ТРОЛЕЙБУС vs ТАКСІ 🚕</span>
+        <span id="tbus-lives">❤️❤️❤️</span>
+        <button id="tbus-close" aria-label="Закрити">✕</button>
+      </div>
+      <canvas id="tbus-canvas" width="640" height="480" tabindex="0"></canvas>
+      <div id="tbus-info">
+        <span id="tbus-pass">👥 0 пас.</span>
+        <span id="tbus-stop">⏳ Зупинка: 30с</span>
+      </div>
+      <div id="tbus-dpad">
+        <button data-dir="up" aria-label="Вгору">▲</button>
+        <div>
+          <button data-dir="left" aria-label="Вліво">◀</button>
+          <button data-dir="down" aria-label="Вниз">▼</button>
+          <button data-dir="right" aria-label="Вправо">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TROLLEYBUS GAME ENGINE ── -->
+  <script>
+  (function(){'use strict';
+  // ════════════════════════════════════════
+  //  CONSTANTS
+  // ════════════════════════════════════════
+  const T=32, COLS=20, ROWS=15, CW=640, CH=480, FPS=60;
+
+  // 0=road  1=wall/building  2=construction-blocked
+  const MAP=[
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,1,1,0,1,1,0,0,1,1,0,0,1,1,0,1,1,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,1,0,1,0,1,1,1,0,0,1,1,1,0,1,0,1,0,1],
+    [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
+    [1,0,0,0,1,0,1,1,1,0,0,1,1,1,0,1,0,0,0,1],
+    [1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1],
+    [1,0,0,0,1,0,1,1,1,0,0,1,1,1,0,1,0,0,0,1],
+    [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
+    [1,0,1,0,1,0,1,1,1,0,0,1,1,1,0,1,0,1,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,1,1,0,1,1,0,0,1,1,0,0,1,1,0,1,1,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  ];
+
+  const DIRS={
+    up:   {dr:-1,dc:0}, down: {dr:1, dc:0},
+    left: {dr:0,dc:-1}, right:{dr:0, dc:1}
+  };
+  const REV={up:'down',down:'up',left:'right',right:'left'};
+
+  function isRoad(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS&&MAP[r][c]===0;}
+  const ALL_ROADS=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(MAP[r][c]===0)ALL_ROADS.push({r,c});
+
+  // ════════════════════════════════════════
+  //  STATE
+  // ════════════════════════════════════════
+  let state='menu', score=0, highScore=0, lives=3;
+  let passengers=[], busStop=null, stopCD=30*FPS;
+  let taxis=[], player=null, frameN=0, raf=null;
+
+  function mkPlayer(){
+    return{px:9*T+T/2,py:7*T+T/2,cr:7,cc:9,tr:7,tc:9,
+           dir:'right',nextDir:'right',speed:2.4,passCount:0,invTimer:0};
+  }
+  function mkTaxi(cr,cc,dir,spd,col){
+    return{px:cc*T+T/2,py:cr*T+T/2,cr,cc,tr:cr,tc:cc,dir,speed:spd,color:col};
+  }
+  function initPassengers(){
+    passengers=ALL_ROADS.map(({r,c})=>({r,c,active:Math.random()>0.38}));
+  }
+  function startGame(){
+    state='playing'; score=0; lives=3; frameN=0;
+    busStop=null; stopCD=30*FPS;
+    initPassengers();
+    player=mkPlayer();
+    taxis=[
+      mkTaxi(1, 1, 'right',1.7,'#E83000'),
+      mkTaxi(1,18, 'left', 1.7,'#CC2200'),
+      mkTaxi(13,5, 'up',   1.9,'#FF5500'),
+    ];
+  }
+
+  // ════════════════════════════════════════
+  //  INPUT
+  // ════════════════════════════════════════
+  const overlay=document.getElementById('tbus-overlay');
+  function isOpen(){return overlay&&overlay.classList.contains('active');}
+
+  document.addEventListener('keydown',e=>{
+    if(!isOpen())return;
+    const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
+              KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
+    if(m[e.code]){e.preventDefault();if(player)player.nextDir=m[e.code];}
+    if((e.code==='Enter'||e.code==='Space')&&state!=='playing'){
+      e.preventDefault();startGame();
+    }
+    if(e.code==='Escape')overlay.classList.remove('active');
+  });
+
+  document.querySelectorAll('#tbus-dpad button').forEach(btn=>{
+    const setDir=()=>{
+      if(player)player.nextDir=btn.dataset.dir;
+      if(state!=='playing')startGame();
+    };
+    btn.addEventListener('touchstart',e=>{e.preventDefault();setDir();},{passive:false});
+    btn.addEventListener('mousedown',setDir);
+  });
+
+  let tx0=0,ty0=0;
+  const cvs=document.getElementById('tbus-canvas');
+  cvs.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;},{passive:true});
+  cvs.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-tx0, dy=e.changedTouches[0].clientY-ty0;
+    if(Math.abs(dx)>Math.abs(dy)){
+      if(player)player.nextDir=dx>0?'right':'left';
+    }else{
+      if(player)player.nextDir=dy>0?'down':'up';
+    }
+    if(state!=='playing')startGame();
+  },{passive:true});
+
+  // ════════════════════════════════════════
+  //  MOVEMENT
+  // ════════════════════════════════════════
+  function moveEnt(e){
+    const tx=e.tc*T+T/2, ty=e.tr*T+T/2;
+    const dx=tx-e.px, dy=ty-e.py, d=Math.hypot(dx,dy);
+    if(d<=e.speed){e.px=tx;e.py=ty;e.cr=e.tr;e.cc=e.tc;return true;}
+    e.px+=dx/d*e.speed; e.py+=dy/d*e.speed; return false;
+  }
+  function stepPlayer(){
+    if(!moveEnt(player))return;
+    const{dr:ndr,dc:ndc}=DIRS[player.nextDir];
+    if(isRoad(player.cr+ndr,player.cc+ndc))player.dir=player.nextDir;
+    const{dr,dc}=DIRS[player.dir];
+    if(isRoad(player.cr+dr,player.cc+dc)){player.tr=player.cr+dr;player.tc=player.cc+dc;}
+  }
+  function stepTaxi(t){
+    if(!moveEnt(t))return;
+    const opts=['up','down','left','right'].filter(d=>{
+      if(d===REV[t.dir])return false;
+      const{dr,dc}=DIRS[d];return isRoad(t.cr+dr,t.cc+dc);
+    });
+    if(!opts.length){
+      const rd=REV[t.dir],{dr,dc}=DIRS[rd];
+      if(isRoad(t.cr+dr,t.cc+dc)){t.dir=rd;t.tr=t.cr+dr;t.tc=t.cc+dc;}
+      return;
+    }
+    let chosen=opts[0];
+    if(player&&Math.random()<0.72){
+      let best=Infinity;
+      opts.forEach(d=>{
+        const{dr,dc}=DIRS[d];
+        const dist=Math.abs(t.cr+dr-player.cr)+Math.abs(t.cc+dc-player.cc);
+        if(dist<best){best=dist;chosen=d;}
+      });
+    }else chosen=opts[Math.floor(Math.random()*opts.length)];
+    t.dir=chosen;
+    const{dr,dc}=DIRS[chosen];t.tr=t.cr+dr;t.tc=t.cc+dc;
+  }
+
+  // ════════════════════════════════════════
+  //  UPDATE
+  // ════════════════════════════════════════
+  function update(){
+    if(state!=='playing'||!player)return;
+    frameN++;
+    if(player.invTimer>0)player.invTimer--;
+    stepPlayer();
+    taxis.forEach(stepTaxi);
+
+    // Collect passengers
+    passengers.forEach(p=>{
+      if(!p.active)return;
+      if(p.r===player.cr&&p.c===player.cc){
+        p.active=false;player.passCount++;score+=10;
+      }
+    });
+
+    // Bus stop logic
+    if(busStop){
+      busStop.timer--;busStop.blink++;
+      if(player.cr===busStop.r&&player.cc===busStop.c&&player.passCount>0){
+        score+=player.passCount*60+200;player.passCount=0;
+        busStop=null;stopCD=30*FPS;
+      }else if(busStop.timer<=0){busStop=null;stopCD=20*FPS;}
+    }else{
+      stopCD--;
+      if(stopCD<=0){
+        const opts=ALL_ROADS.filter(t=>!(t.r===player.cr&&t.c===player.cc));
+        if(opts.length){
+          const p=opts[Math.floor(Math.random()*opts.length)];
+          busStop={r:p.r,c:p.c,timer:15*FPS,blink:0};
+        }
+        stopCD=30*FPS;
+      }
+    }
+
+    // Wave clear
+    if(!passengers.some(p=>p.active)){score+=500;initPassengers();}
+
+    // Taxi collision
+    if(player.invTimer===0){
+      for(const t of taxis){
+        if(Math.hypot(player.px-t.px,player.py-t.py)<T*0.62){
+          lives--;player.passCount=0;player.invTimer=3*FPS;
+          if(lives<=0){state='gameover';if(score>highScore)highScore=score;}
+          break;
+        }
+      }
+    }
+  }
+
+  // ════════════════════════════════════════
+  //  RENDER — MAP BAKE
+  // ════════════════════════════════════════
+  const ctx=cvs.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+
+  const mc_=document.createElement('canvas');
+  mc_.width=CW;mc_.height=CH;
+  const mc=mc_.getContext('2d');mc.imageSmoothingEnabled=false;
+
+  function bakeMap(){
+    for(let r=0;r<ROWS;r++){
+      for(let c=0;c<COLS;c++){
+        const x=c*T,y=r*T,v=MAP[r][c];
+        if(v===0){
+          // Road — dark asphalt with subtle grid
+          mc.fillStyle='#252525';mc.fillRect(x,y,T,T);
+          mc.fillStyle='#2e2e2e';
+          mc.fillRect(x+T/2-1,y,2,T);
+          mc.fillRect(x,y+T/2-1,T,2);
+          mc.fillStyle='#1e1e1e';
+          mc.fillRect(x+T/2-2,y+T/2-2,4,4);
+        }else if(v===1){
+          // Building block
+          mc.fillStyle='#0c0c1e';mc.fillRect(x,y,T,T);
+          mc.fillStyle='#131325';mc.fillRect(x+2,y+2,T-4,T-4);
+          // Faint window glow
+          mc.fillStyle='rgba(255,215,0,0.05)';
+          mc.fillRect(x+4,y+4,9,7);
+          mc.fillRect(x+19,y+4,9,7);
+          mc.fillRect(x+4,y+20,9,7);
+          mc.fillRect(x+19,y+20,9,7);
+          // Outline
+          mc.strokeStyle='#1a1a30';mc.lineWidth=1;
+          mc.strokeRect(x+.5,y+.5,T-1,T-1);
+        }else if(v===2){
+          // Construction blocked road
+          mc.fillStyle='#252525';mc.fillRect(x,y,T,T);
+          for(let i=-T;i<T*2;i+=8){
+            mc.fillStyle=(Math.floor(i/8)%2===0)?'#AA4400':'#111111';
+            mc.save();
+            mc.beginPath();mc.rect(x,y,T,T);mc.clip();
+            mc.fillRect(x+i,y-4,8,T+8);
+            mc.restore();
+          }
+          mc.fillStyle='rgba(0,0,0,0.28)';mc.fillRect(x,y,T,T);
+          mc.strokeStyle='#FF5500';mc.lineWidth=2;
+          mc.strokeRect(x+1,y+1,T-2,T-2);
+        }
+      }
+    }
+    // Construction entry barrier (between col14 road and col15 construction, row13)
+    const bx=15*T, by=13*T;
+    mc.fillStyle='#FF5500';
+    mc.fillRect(bx-3,by+4,4,T-8);
+    mc.fillStyle='#FFD700';mc.fillRect(bx-3,by+4,4,4);
+    mc.fillStyle='#000';mc.fillRect(bx-3,by+8,4,4);
+    mc.fillStyle='#FFD700';mc.fillRect(bx-3,by+12,4,4);
+    mc.fillStyle='#000';mc.fillRect(bx-3,by+16,4,4);
+    // Signs
+    drawSign(mc,13,16,'ОГНІВКА','#FF4400');
+    drawSign(mc,13,17,'СКОРО',  '#FFD700');
+  }
+
+  function drawSign(ctx2,r,c,txt,col){
+    const sx=c*T+2, sy=r*T+3, sw=T-4, sh=13;
+    // board
+    ctx2.fillStyle='#111';ctx2.fillRect(sx,sy,sw,sh);
+    ctx2.fillStyle=col;
+    ctx2.fillRect(sx+1,sy+1,sw-2,sh-2);
+    ctx2.fillStyle='#000';
+    ctx2.font='bold 7px monospace';
+    ctx2.textAlign='center';ctx2.textBaseline='middle';
+    ctx2.fillText(txt,c*T+T/2,r*T+10);
+    // post
+    ctx2.fillStyle='#888';
+    ctx2.fillRect(c*T+T/2-1,r*T+16,2,T-18);
+  }
+
+  // ════════════════════════════════════════
+  //  RENDER — SPRITES
+  // ════════════════════════════════════════
+  function drawPassengers(){
+    passengers.forEach(({r,c,active})=>{
+      if(!active)return;
+      const cx=c*T+T/2, cy=r*T+T/2;
+      ctx.fillStyle='#3DC85A';
+      ctx.fillRect(cx-3,cy-8,6,5);   // head
+      ctx.fillRect(cx-4,cy-3,8,5);   // body
+      ctx.fillStyle='#2A9E44';
+      ctx.fillRect(cx-4,cy+2,3,4);   // left leg
+      ctx.fillRect(cx+1,cy+2,3,4);   // right leg
+      ctx.fillStyle='#000';
+      ctx.fillRect(cx-2,cy-7,1,2);   // left eye
+      ctx.fillRect(cx+1,cy-7,1,2);   // right eye
+    });
+  }
+
+  function drawBusStop(){
+    if(!busStop)return;
+    const{r,c,timer,blink}=busStop;
+    const x=c*T,y=r*T;
+    const on=Math.floor(blink/18)%2;
+    ctx.fillStyle=on?'#00DD66':'#009944';
+    ctx.fillRect(x+1,y+1,T-2,T-2);
+    // label
+    ctx.fillStyle='#fff';ctx.font='bold 7px monospace';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText('ЗУПИНКА',x+T/2,y+3);
+    // pixel bus icon
+    ctx.fillStyle='#FFD700';ctx.fillRect(x+6,y+12,20,10);
+    ctx.fillStyle='#1a3a6a';ctx.fillRect(x+8,y+14,6,4);
+    ctx.fillRect(x+18,y+14,5,4);
+    ctx.fillStyle='#333';ctx.fillRect(x+8,y+21,5,3);ctx.fillRect(x+18,y+21,5,3);
+    // countdown
+    const sec=Math.ceil(timer/FPS);
+    ctx.fillStyle=sec<=5?'#FF4444':'#fff';
+    ctx.font='bold 8px monospace';ctx.textBaseline='bottom';
+    ctx.fillText(sec+'s',x+T/2,y+T-1);
+  }
+
+  function drawTrolleybus(){
+    if(!player)return;
+    const{px,py,dir,invTimer,passCount}=player;
+    if(invTimer>0&&Math.floor(frameN/6)%2)return;
+    const x=Math.round(px)-T/2, y=Math.round(py)-T/2;
+    const isH=dir==='left'||dir==='right';
+    if(isH){
+      // Body
+      ctx.fillStyle='#FFD700';ctx.fillRect(x+2,y+9,28,16);
+      // Front bumper
+      ctx.fillStyle='#BB8800';
+      ctx.fillRect(dir==='right'?x+28:x,y+13,4,8);
+      // Bottom stripe
+      ctx.fillStyle='#CC9900';ctx.fillRect(x+2,y+21,28,4);
+      // Windows
+      ctx.fillStyle='#1A3E8A';
+      ctx.fillRect(x+4,y+11,7,5);
+      ctx.fillRect(x+13,y+11,7,5);
+      ctx.fillRect(x+22,y+11,6,5);
+      // Window shine
+      ctx.fillStyle='rgba(255,255,255,0.2)';
+      ctx.fillRect(x+4,y+11,2,2);ctx.fillRect(x+13,y+11,2,2);ctx.fillRect(x+22,y+11,2,2);
+      // Trolley poles
+      ctx.fillStyle='#777';
+      ctx.fillRect(x+9,y+1,2,9);ctx.fillRect(x+20,y+1,2,9);
+      // Overhead wire
+      ctx.fillStyle='#555';ctx.fillRect(x,y+1,T,2);
+      // Wheels
+      ctx.fillStyle='#1a1a1a';
+      ctx.fillRect(x+4,y+24,6,4);ctx.fillRect(x+20,y+24,6,4);
+      // Wheel hubs
+      ctx.fillStyle='#888';ctx.fillRect(x+6,y+25,2,2);ctx.fillRect(x+22,y+25,2,2);
+    }else{
+      // Vertical
+      ctx.fillStyle='#FFD700';ctx.fillRect(x+8,y+2,16,28);
+      ctx.fillStyle='#BB8800';
+      ctx.fillRect(x+8,dir==='down'?y+28:y,16,4);
+      ctx.fillStyle='#CC9900';ctx.fillRect(x+24,y+2,4,28);
+      ctx.fillStyle='#1A3E8A';
+      ctx.fillRect(x+10,y+5,7,5);ctx.fillRect(x+10,y+13,7,5);ctx.fillRect(x+10,y+21,7,5);
+      ctx.fillStyle='rgba(255,255,255,0.2)';
+      ctx.fillRect(x+10,y+5,2,2);ctx.fillRect(x+10,y+13,2,2);
+      ctx.fillStyle='#777';ctx.fillRect(x+1,y+10,8,2);ctx.fillRect(x+1,y+20,8,2);
+      ctx.fillStyle='#555';ctx.fillRect(x+1,y,2,T);
+      ctx.fillStyle='#1a1a1a';
+      ctx.fillRect(x+25,y+4,4,6);ctx.fillRect(x+25,y+20,4,6);
+      ctx.fillStyle='#888';ctx.fillRect(x+26,y+6,2,2);ctx.fillRect(x+26,y+22,2,2);
+    }
+    // Passenger badge
+    if(passCount>0){
+      const bx=Math.round(px)+6, by=Math.round(py)-16;
+      ctx.fillStyle='#FF6600';ctx.fillRect(bx-8,by-6,16,11);
+      ctx.fillStyle='#fff';ctx.font='bold 9px monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(passCount,bx,by);
+    }
+  }
+
+  function drawTaxiVehicle(t){
+    const{px,py,dir,color}=t;
+    const x=Math.round(px)-T/2,y=Math.round(py)-T/2;
+    const isH=dir==='left'||dir==='right';
+    if(isH){
+      ctx.fillStyle=color;ctx.fillRect(x+3,y+10,26,13);
+      ctx.fillStyle='#991100';ctx.fillRect(x+8,y+5,16,6);
+      ctx.fillStyle='#1A3E8A';ctx.fillRect(x+6,y+12,8,5);ctx.fillRect(x+18,y+12,8,5);
+      for(let i=0;i<5;i++){ctx.fillStyle=i%2===0?'#000':color;ctx.fillRect(x+3+i*5,y+20,5,3);}
+      ctx.fillStyle='#FFD700';ctx.fillRect(x+10,y+2,12,4);
+      ctx.fillStyle='#000';ctx.font='bold 4px monospace';
+      ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('TAXI',x+16,y+2);
+      ctx.fillStyle='#111';ctx.fillRect(x+5,y+22,5,4);ctx.fillRect(x+22,y+22,5,4);
+      ctx.fillStyle='#666';ctx.fillRect(x+7,y+23,2,2);ctx.fillRect(x+24,y+23,2,2);
+    }else{
+      ctx.fillStyle=color;ctx.fillRect(x+9,y+3,14,26);
+      ctx.fillStyle='#991100';ctx.fillRect(x+7,y+8,6,16);
+      ctx.fillStyle='#1A3E8A';ctx.fillRect(x+13,y+6,5,8);ctx.fillRect(x+13,y+18,5,8);
+      for(let i=0;i<5;i++){ctx.fillStyle=i%2===0?'#000':color;ctx.fillRect(x+20,y+3+i*5,3,5);}
+      ctx.fillStyle='#111';ctx.fillRect(x+23,y+5,4,5);ctx.fillRect(x+23,y+20,4,5);
+    }
+  }
+
+  function updateHUD(){
+    const sc=document.getElementById('tbus-score');
+    const lv=document.getElementById('tbus-lives');
+    const pa=document.getElementById('tbus-pass');
+    const st=document.getElementById('tbus-stop');
+    if(sc)sc.textContent='Рахунок: '+score;
+    if(lv)lv.textContent='❤️'.repeat(Math.max(0,lives));
+    if(pa)pa.textContent='👥 '+(player?player.passCount:0)+' пас.';
+    if(st){
+      if(busStop){st.textContent='🚌 ЗУПИНКА АКТИВНА!';st.style.color='#00FF88';}
+      else{st.textContent='⏳ Зупинка: '+Math.ceil(stopCD/FPS)+'с';st.style.color='#999';}
+    }
+  }
+
+  function drawMenuScreen(){
+    ctx.fillStyle='#0a0a12';ctx.fillRect(0,0,CW,CH);
+    // Pixel checkerboard bg
+    ctx.fillStyle='rgba(255,215,0,0.025)';
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
+      if((r+c)%2===0)ctx.fillRect(c*T,r*T,T,T);
+    // Map preview (faint)
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
+      if(MAP[r][c]===1){ctx.fillStyle='rgba(19,19,37,0.7)';ctx.fillRect(c*T,r*T,T,T);}
+    // Title
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#FFD700';ctx.font='bold 32px monospace';
+    ctx.fillText('ТРОЛЕЙБУС',CW/2,CH/2-100);
+    ctx.fillStyle='rgba(255,215,0,0.12)';ctx.fillRect(CW/2-145,CH/2-118,290,40);
+    ctx.fillStyle='#FF5500';ctx.font='bold 22px monospace';
+    ctx.fillText('ПРОТИ ТАКСІ',CW/2,CH/2-70);
+    // Info box
+    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(CW/2-195,CH/2-48,390,96);
+    ctx.strokeStyle='rgba(255,215,0,0.15)';ctx.lineWidth=1;
+    ctx.strokeRect(CW/2-195,CH/2-48,390,96);
+    ctx.fillStyle='#ccc';ctx.font='13px monospace';
+    ctx.fillText('🚎 Збирай пасажирів по дорогах міста',CW/2,CH/2-28);
+    ctx.fillText('🚌 Привози їх на зупинку (з\'являється кожні 30с)',CW/2,CH/2-8);
+    ctx.fillText('🚕 Три таксі полюють на тебе — тікай!',CW/2,CH/2+12);
+    ctx.fillStyle='rgba(255,215,0,0.6)';
+    ctx.fillText('⚠ Є перегороджена ділянка — там «ОГНІВКА»',CW/2,CH/2+32);
+    // Blink start
+    const bl=Math.floor(Date.now()/550)%2;
+    ctx.fillStyle=bl?'#FFD700':'#997700';
+    ctx.font='bold 16px monospace';
+    ctx.fillText('[ ENTER / ПРОБІЛ — СТАРТ ]',CW/2,CH/2+68);
+    if(highScore>0){
+      ctx.fillStyle='#666';ctx.font='12px monospace';
+      ctx.fillText('🏆 Рекорд: '+highScore,CW/2,CH/2+96);
+    }
+    ctx.fillStyle='#444';ctx.font='11px monospace';
+    ctx.fillText('↑↓←→ або WASD — керування тролейбусом',CW/2,CH/2+116);
+  }
+
+  function drawGameOverScreen(){
+    ctx.fillStyle='rgba(0,0,0,0.84)';ctx.fillRect(0,0,CW,CH);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#FF4500';ctx.font='bold 38px monospace';
+    ctx.fillText('ГРА ЗАКІНЧЕНА',CW/2,CH/2-58);
+    ctx.fillStyle='#FFD700';ctx.font='bold 24px monospace';
+    ctx.fillText('Рахунок: '+score,CW/2,CH/2-14);
+    if(score>0&&score>=highScore){
+      ctx.fillStyle='#4CAF50';ctx.font='bold 17px monospace';
+      ctx.fillText('🏆 НОВИЙ РЕКОРД!',CW/2,CH/2+18);
+    }else if(highScore>0){
+      ctx.fillStyle='#777';ctx.font='14px monospace';
+      ctx.fillText('Рекорд: '+highScore,CW/2,CH/2+18);
+    }
+    const bl=Math.floor(Date.now()/560)%2;
+    ctx.fillStyle=bl?'#fff':'#777';ctx.font='14px monospace';
+    ctx.fillText('[ ENTER — грати знову ]',CW/2,CH/2+50);
+  }
+
+  // ════════════════════════════════════════
+  //  MAIN RENDER
+  // ════════════════════════════════════════
+  function render(){
+    ctx.clearRect(0,0,CW,CH);
+    if(state==='menu'){drawMenuScreen();updateHUD();return;}
+    ctx.drawImage(mc_,0,0);
+    drawPassengers();
+    if(busStop)drawBusStop();
+    taxis.forEach(drawTaxiVehicle);
+    drawTrolleybus();
+    updateHUD();
+    if(state==='gameover')drawGameOverScreen();
+  }
+
+  function loop(){update();render();raf=requestAnimationFrame(loop);}
+
+  // ════════════════════════════════════════
+  //  SETUP
+  // ════════════════════════════════════════
+  const openBtn=document.getElementById('tbus-btn');
+  const closeBtn=document.getElementById('tbus-close');
+
+  bakeMap();
+  render(); // initial menu frame
+
+  openBtn?.addEventListener('click',()=>{
+    overlay.classList.add('active');
+    if(!raf)loop();
+    cvs.focus();
+  });
+  closeBtn?.addEventListener('click',()=>overlay.classList.remove('active'));
+  overlay?.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('active');});
+
+  })();
+  </script>
+
+  <script>
+  /* ── PRELOADER ── */
+  (function(){
+    const bar = document.getElementById('pbar');
+    const pct = document.getElementById('ppct');
+    const pre = document.getElementById('pre');
+    let p = 0;
+    const t = setInterval(() => {
+      p = Math.min(p + Math.random() * 16 + 4, 100);
+      const n = Math.floor(p);
+      bar.style.width = n + '%';
+      pct.textContent  = n + '%';
+      if (n >= 100) {
+        clearInterval(t);
+        setTimeout(() => {
+          pre.classList.add('out');
+          setTimeout(() => pre.remove(), 950);
+          beginSite();
+        }, 280);
+      }
+    }, 75);
+  })();
+
+  function beginSite() {
+    /* Word reveal */
+    document.querySelectorAll('.word').forEach(w => {
+      setTimeout(() => w.classList.add('on'), +w.dataset.d);
+    });
+    /* Typewriter */
+    const lines = [
+      'Головні новини міста та області в одному місці.',
+      'Ми там, де відбуваються події.',
+      'Читайте першими. Знайте більше.'
+    ];
+    const el = document.getElementById('tw');
+    let li=0, ci=0, del=false;
+    function step(){
+      const t = lines[li];
+      if (!del) {
+        el.textContent = t.slice(0,++ci);
+        if (ci===t.length){ del=true; setTimeout(step,2100); return; }
+        setTimeout(step, 47);
+      } else {
+        el.textContent = t.slice(0,--ci);
+        if (ci===0){ del=false; li=(li+1)%lines.length; setTimeout(step,380); return; }
+        setTimeout(step, 23);
+      }
+    }
+    setTimeout(step, 400);
+  }
+
+  /* ── CURSOR ── */
+  const cdot  = document.getElementById('cdot');
+  const cring = document.getElementById('cring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    cdot.style.left=mx+'px'; cdot.style.top=my+'px';
+  });
+  (function raf(){
+    rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+    cring.style.left=rx+'px'; cring.style.top=ry+'px';
+    requestAnimationFrame(raf);
+  })();
+  document.querySelectorAll('a,button,.pill').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('chov'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('chov'));
+  });
+  if('ontouchstart' in window){
+    cdot.style.display=cring.style.display='none';
+    document.body.style.cursor='';
+  }
+
+  /* ── HERO SPOTLIGHT ── */
+  const heroEl  = document.getElementById('hero');
+  const heroSpot = document.getElementById('hero-spot');
+  const heroBg   = document.getElementById('hero-bg');
+  heroEl.addEventListener('mousemove', e => {
+    const r = heroEl.getBoundingClientRect();
+    const px = ((e.clientX-r.left)/r.width)*100;
+    const py = ((e.clientY-r.top)/r.height)*100;
+    heroSpot.style.background = `radial-gradient(ellipse at ${px}% ${py}%, rgba(255,215,0,.09) 0%, transparent 52%)`;
+  });
+
+  /* ── SCROLL PROGRESS ── */
+  const spb = document.getElementById('spb');
+  window.addEventListener('scroll',()=>{
+    spb.style.width = Math.min(scrollY/(document.body.scrollHeight-innerHeight)*100,100)+'%';
+  },{passive:true});
+
+  /* ── HERO PARALLAX ── */
+  window.addEventListener('scroll',()=>{
+    if(scrollY < innerHeight*1.5)
+      heroBg.style.transform = 'translateY('+scrollY*.28+'px)';
+  },{passive:true});
+
+  /* ── NAV ── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll',()=>nav.classList.toggle('show',scrollY>innerHeight*.5),{passive:true});
+
+  /* ── SCROLL INDICATOR ── */
+  const hscroll = document.getElementById('hscroll');
+  window.addEventListener('scroll',()=>hscroll.style.opacity=scrollY>80?'0':'1',{passive:true});
+
+  /* ── PLATFORM PANELS ── */
+  const ppObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('live'); });
+  },{threshold:.14});
+  document.querySelectorAll('.pp').forEach(el=>ppObs.observe(el));
+
+  /* ── STATS ── */
+  const sObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting||e.target.dataset.done) return;
+      e.target.dataset.done='1'; e.target.classList.add('on');
+      const tgt=+e.target.dataset.t;
+      const cel=e.target.querySelector('.cnt');
+      let cur=0; const inc=tgt/65;
+      const tick=()=>{ cur=Math.min(cur+inc,tgt); cel.textContent=Math.floor(cur).toLocaleString('uk'); if(cur<tgt) requestAnimationFrame(tick); };
+      setTimeout(tick,100);
+    });
+  },{threshold:.38});
+  document.querySelectorAll('.s-cell').forEach(el=>sObs.observe(el));
+
+  const seyeObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('on'); });
+  },{threshold:.5});
+  seyeObs.observe(document.getElementById('seyebrow'));
+
+  /* ── DOCK + BTT ── */
+  const fdock=document.getElementById('fdock'), btt=document.getElementById('btt');
+  window.addEventListener('scroll',()=>{
+    fdock.classList.toggle('on',scrollY>innerHeight*.7);
+    btt.classList.toggle('on',scrollY>innerHeight);
+  },{passive:true});
+  btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+  /* ── PRELOAD IMAGES ── */
+  ['images/orel.jpg.png','images/altanka.jpg.png','images/galushki.jpg.png',
+   'images/museum.jpg.png','images/gerb.jpg.png','images/sbu.jpg.png']
+  .forEach(s=>{ const i=new Image(); i.src=s; });
+  </script>
+</body>
+</html>
